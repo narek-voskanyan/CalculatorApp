@@ -484,7 +484,7 @@ window.CalculatorApp = function(options) {
         document.addEventListener('mousedown', (event) =>{
                 const controlField = event.target.closest('.calculator-control-list');
                 const mainField = event.target.closest('.calculator-list');
-                isDragAllowed = true
+               
         
                     if(controlField){
 
@@ -500,51 +500,39 @@ window.CalculatorApp = function(options) {
                         draggedCalculatorButtonClass = '.drag-calculator-button'
                         draggedCalculatorFieldClass = '.calculator-list'
                         
-                    }
-                    if(this.advansedDraggable.checked){
-
-                    if(event.target.closest(draggedCalculatorButtonClass)){
-                        event.target.closest(draggedCalculatorClass).setAttribute("draggable", isDragAllowed)
-                        currentCalculator = event.target.closest(draggedCalculatorClass)
+                    }else{
+                        return
                     }
 
+                    const dragHandle = event.target.closest(draggedCalculatorButtonClass);
 
-                    
-                    }
-                    if(!this.advansedDraggable.checked){
-                    if(event.target.closest(draggedCalculatorButtonClass)){
-                    
-                        event.target.closest(draggedCalculatorClass).setAttribute("draggable", isDragAllowed)
-                        currentCalculator = event.target.closest(draggedCalculatorClass)
-                    }
-                    }
+                    if (!dragHandle) return;
+
+                    currentCalculator = dragHandle.closest(draggedCalculatorClass);
+
+                    if (!currentCalculator) return;
+
+                    isDragAllowed = true;
+
+                    currentCalculator.setAttribute("draggable", isDragAllowed);
             })
         document.addEventListener('mouseup', (event) =>{
-                if(this.advansedDraggable.checked){
-                if(!currentCalculator) return
-                if(event.target.closest(draggedCalculatorButtonClass)){
-                    isDragAllowed = false
-                    event.target.closest(draggedCalculatorClass).setAttribute("draggable", isDragAllowed)
-                    if(!isDragging){
-                        currentCalculator = null
-        
-                    }
-                }
-             }                
-                if(!this.advansedDraggable.checked){
-                if(!currentCalculator) return
-                if(event.target.closest(draggedCalculatorButtonClass)){
-                    isDragAllowed = false
-                    event.target.closest(draggedCalculatorClass).setAttribute("draggable", isDragAllowed)
-                    if(!isDragging){
-                        currentCalculator = null
-        
-                    }
-                }
+            if (!currentCalculator) return;
+
+            if (event.target.closest(draggedCalculatorButtonClass)) {
+             isDragAllowed = false;
+
+            event.target.closest(draggedCalculatorClass)
+            .setAttribute("draggable", isDragAllowed);
+
+            if (!isDragging) {
+            currentCalculator = null;
             }
+         }
+
             })
         document.addEventListener('dragstart', (event) =>{
-            if(this.advansedDraggable.checked){
+       
                 if(!isDragAllowed){
                     event.preventDefault()
                     return
@@ -554,51 +542,25 @@ window.CalculatorApp = function(options) {
     
                 const dragPreview = currentCalculator.cloneNode(true);
                 dragPreview.classList.add('drag-preview')
-             }
-            if(!this.advansedDraggable.checked){
-                if(!isDragAllowed){
-                    event.preventDefault()
-                    return
-                }
-                isDragging = true
-                event.dataTransfer.setData("text/plain", currentCalculator.dataset.id);
-        
-                const dragPreview = currentCalculator.cloneNode(true);
-                dragPreview.classList.add('drag-preview')
-        
-            }
+             
            
             })
         document.addEventListener('dragover', (event) => {
-                
-            if(this.advansedDraggable.checked){
-                    event.preventDefault();
-                const targetCalculator = event.target.closest(draggedCalculatorClass);
-            
-                if (!targetCalculator) return;
-                if (!targetCalculator || targetCalculator === currentCalculator) return;
-            
-              
-    
-                dragField.querySelectorAll(`${draggedCalculatorClass}.drag-target`).forEach((calculator) => {
+            event.preventDefault();
+            const targetCalculator = event.target.closest(draggedCalculatorClass);
+            if (!targetCalculator || targetCalculator === currentCalculator) return; 
+       
+            dragField.querySelectorAll(`${draggedCalculatorClass}.drag-target`).forEach((calculator) => {
                     if (calculator !== targetCalculator) {
                         calculator.classList.remove('drag-target');
                     }
                 });
-                targetCalculator.classList.add('drag-target');
-               
-                targetCalculator.classList.add('advansed-style');
-                
-    
-            }
+
+            targetCalculator.classList.add('drag-target'); 
+                if(this.advansedDraggable.checked){
+                    targetCalculator.classList.add('advansed-style');
+                }
             if(!this.advansedDraggable.checked && draggedCalculatorFieldClass === '.calculator-control-list'){
-      
-                event.preventDefault();
-            
-                const targetCalculator = event.target.closest(draggedCalculatorClass);
-            
-                if (!targetCalculator) return;
-                if (!targetCalculator || targetCalculator === currentCalculator) return;
                 const targetCalculatorRect = targetCalculator.getBoundingClientRect();
             
                 let position = event.clientY - targetCalculatorRect.top;
@@ -606,12 +568,6 @@ window.CalculatorApp = function(options) {
             
                 targetCalculator.classList.remove('drop-before', 'drop-after');
         
-                dragField.querySelectorAll(`${draggedCalculatorClass}.drag-target`).forEach((calculator) => {
-                    if (calculator !== targetCalculator) {
-                        calculator.classList.remove('drag-target');
-                    }
-                });
-                targetCalculator.classList.add('drag-target');
                     if (position < targetCalculatorHalfHeight) {
                         targetCalculator.classList.add('drop-before');
                     } else {
@@ -619,13 +575,6 @@ window.CalculatorApp = function(options) {
                     }
             }
             if(!this.advansedDraggable.checked && draggedCalculatorFieldClass === '.calculator-list'){
-                event.preventDefault();
-            
-                const targetCalculator = event.target.closest('.calculator');
-        
-            
-                if (!targetCalculator) return;
-                if (!targetCalculator || targetCalculator === currentCalculator) return;
                 const targetCalculatorRect = targetCalculator.getBoundingClientRect();
             
                 let position = event.clientX - targetCalculatorRect.left;
@@ -633,15 +582,7 @@ window.CalculatorApp = function(options) {
         
                 targetCalculator.classList.remove('advansed-style');
                 targetCalculator.classList.remove('drop-before', 'drop-after');
-        
-                dragField.querySelectorAll('.calculator.drag-target').forEach((calculator) => {
-                    if (calculator !== targetCalculator) {
-                        calculator.classList.remove('drag-target');
-                    }
-                });
-                targetCalculator.classList.add('drag-target');
-            
-    
+ 
                 if (position < targetCalculatorHalfWidth) {
                     targetCalculator.classList.add('drop-before');
                 } else {
@@ -651,26 +592,16 @@ window.CalculatorApp = function(options) {
 
             })
         document.addEventListener('dragleave', (event) => {
-            if(this.advansedDraggable.checked){
-                const targetCalculator = event.target.closest(draggedCalculatorClass);
+            const targetCalculator = event.target.closest(draggedCalculatorClass);
                 if (!targetCalculator) return;
                 if (event.relatedTarget && targetCalculator.contains(event.relatedTarget)) {
                     return;
                 }
-                targetCalculator.classList.remove('drag-target');
-                targetCalculator.classList.remove('advansed-style');
-             }
-            if(!this.advansedDraggable.checked){
-                const targetCalculator = event.target.closest(draggedCalculatorClass);
-                if (!targetCalculator) return;
-                if (event.relatedTarget && targetCalculator.contains(event.relatedTarget)) {
-                    return;
-                }
-                targetCalculator.classList.remove('drag-target');
-                targetCalculator.classList.remove('drop-before', 'drop-after','advansed-style');
-            }
+               targetCalculator.classList.remove('drag-target', 'drop-before', 'drop-after','advansed-style')
             })
         document.addEventListener('drop', (event) =>{
+            //Simple mode
+           
             if(this.advansedDraggable.checked){
                 const calcId = event.dataTransfer.getData("text/plain")
     
@@ -679,22 +610,24 @@ window.CalculatorApp = function(options) {
 
 
                     if(!draggedCaculator) return;
-                    if(draggedCaculator === targetCaculator) return;
-                    const targetCalculatorId = targetCaculator.dataset.id
+                    if(!targetCaculator || (draggedCaculator === targetCaculator) return;
+                   
 
                     const fieldRect = dragField.getBoundingClientRect()
                
                     if(event.clientX >= fieldRect.left  && event.clientX <= fieldRect.right &&
                         event.clientY >= fieldRect.top && event.clientY <= fieldRect.bottom
                         ){
-                        if(targetCaculator){
+                            const targetCalculatorId = targetCaculator.dataset.id
                             const targetCaulatorRect = targetCaculator.getBoundingClientRect()
                             const ids = Array.from(
                                 dragField.querySelectorAll(`${draggedCalculatorClass}[data-id]`),
                                 el => el.dataset.id
                                 );
+
                             const draggedCaculatorNumber = ids.indexOf(calcId)
-                            const targetCaculatorNumber = ids.indexOf(targetCaculator.dataset.id)
+                            const targetCaculatorNumber = ids.indexOf(targetCalculatorId)
+                            if (draggedCaculatorNumber === -1 || targetCaculatorNumber === -1) return;
 
 
                             if(draggedCalculatorClass === '.calculator-control-row'){
@@ -711,7 +644,6 @@ window.CalculatorApp = function(options) {
                                     this.saveCalculators()
                                     return
 
-
                                     }
                             }else if(draggedCalculatorClass === '.calculator'){
 
@@ -725,56 +657,16 @@ window.CalculatorApp = function(options) {
                                         this.saveCalculators()
                                         return
                                         }
-                            }
-                            }else{
-                                const allCaculators = Array.from(dragField.querySelectorAll(draggedCalculatorClass)).filter(item => item.dataset.id !== draggedCaculator.dataset.id)
-                                const lastCalculator = allCaculators[allCaculators.length - 1]
-                                if(allCaculators.length == 0) return
-                                const lastCalculatorRect = lastCalculator.getBoundingClientRect()
-                                
-                                if(draggedCalculatorClass === '.calculator-control-row'){
-                                    
-                                    if(event.clientY > lastCalculatorRect.bottom){
-                                        dragField.append(draggedCaculator)
-                                        return
-                                    }
-                                    for( let i = 0; i < allCaculators.length -1; i ++){
-                                    const caculatorRect = allCaculators[i].getBoundingClientRect()
-                    
-                                    if(caculatorRect.bottom < event.clientY){
-                                        allCaculators[i].after(draggedCaculator)
-                                        return
-                                    } else if(event.clientY < caculatorRect.top){
-                                        dragField.prepend(draggedCaculator)
-                                    return
-                                    }
-                                }
-            
-                                }else if(draggedCalculatorClass === '.calculator'){
-                                    if(event.clientX > lastCalculatorRect.right){
-                                        dragField.append(draggedCaculator)
-                                        return
-                                    }
-                
-                                    for( let i = 0; i < allCaculators.length -1; i ++){
-                                        const caculatorRect = allCaculators[i].getBoundingClientRect()
-                        
-                                        if(caculatorRect.right < event.clientX){
-                                            allCaculators[i].after(draggedCaculator)
-                                            return
-                                        } else if(event.clientX < caculatorRect.left){
-                                        dragField.prepend(draggedCaculator)
-                                        return
-                                    }
-                                }
-                                }
-                            }
+                             }
+                            
                     }
 
                 }
                              
 
                 
+           
+           //Advansed mode
             if(!this.advansedDraggable.checked  && draggedCalculatorFieldClass === '.calculator-control-list'){
                 const calcId = event.dataTransfer.getData("text/plain")
                 const draggedCaculator = dragField.querySelector(`[data-id="${calcId}"]`);
@@ -783,17 +675,18 @@ window.CalculatorApp = function(options) {
         
         
                 if(!draggedCaculator) return;
-                if(draggedCaculator === targetCaculator) return;
+                if(!targetCaculator || draggedCaculator === targetCaculator) return;
                 const targetCalculatorId = targetCaculator.dataset.id
                 const indexOfDraggetCaculator =   this.calculators.findIndex(item => item.id === calcId)
                 const indexOfTargetCaculator = this.calculators.findIndex(item => item.id === targetCalculatorId)
+                if (indexOfDraggetCaculator === -1 || indexOfTargetCaculator === -1) return;
                
                 const fieldRect = dragField.getBoundingClientRect()
         
         
                  if(event.clientX >= fieldRect.left  && event.clientX <= fieldRect.right &&
                     event.clientY >= fieldRect.top && event.clientY <= fieldRect.bottom){
-                        if(targetCaculator){
+                    
                             const targetCaulatorRect = targetCaculator.getBoundingClientRect()
                             let position = event.clientY - targetCaulatorRect.top
                             let targetCaculatorWidthHapfPart = targetCaulatorRect.height / 2
@@ -810,7 +703,7 @@ window.CalculatorApp = function(options) {
                                         this.saveCalculators()
                                         return
                             }else{
-                                        if(indexOfTargetCaculator> indexOfDraggetCaculator){
+                                    if(indexOfTargetCaculator> indexOfDraggetCaculator){
                                                 const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
                                                 this.calculators.splice(indexOfTargetCaculator-1, 0, item)
 
@@ -826,29 +719,7 @@ window.CalculatorApp = function(options) {
                                                 return
                                             }
                             }
-                        }else{
-                                    const allCaculators = Array.from(dragField.querySelectorAll(draggedCalculatorClass)).filter(item => item.dataset.id !== draggedCaculator.dataset.id)
-                                    const lastCalculator = allCaculators[allCaculators.length - 1]
-                                    if(allCaculators.length == 0) return
-                                    const lastCalculatorRect = lastCalculator.getBoundingClientRect()
-            
-                                    if(event.clientY > lastCalculatorRect.button){
-                    
-                                        dragField.append(draggedCaculator)
-                                        return
-                                    }
-            
-                                    for( let i = 0; i < allCaculators.length -1; i ++){
-                                    const caculatorRect = allCaculators[i].getBoundingClientRect()
-                                    if(caculatorRect.button < event.clientY){
-                                            allCaculators[i].after(draggedCaculator)
-                                            return
-                                        } else if(event.clientY < caculatorRect.top){
-                                            dragField.prepend(draggedCaculator)
-                                            return
-                                        }
-                                 }
-                                    }
+                        
                  }
   
                  dragField.querySelectorAll(draggedCalculatorClass).forEach((calculator) => {
@@ -862,17 +733,18 @@ window.CalculatorApp = function(options) {
                         const draggedCaculator = dragField.querySelector(`[data-id="${calcId}"]`);
                         const targetCaculator = event.target.closest('.calculator')
                         if(!draggedCaculator) return;
-                        if(draggedCaculator === targetCaculator) return;
+                        if(!targetCaculator ||draggedCaculator === targetCaculator) return;
                         const fieldRect = dragField.getBoundingClientRect()
                         const targetCalculatorId = targetCaculator.dataset.id
                        
                         const indexOfDraggetCaculator =   this.calculators.findIndex(item => item.id === calcId)
                         const indexOfTargetCaculator = this.calculators.findIndex(item => item.id === targetCalculatorId)
+                           if (indexOfDraggetCaculator === -1 || indexOfTargetCaculator === -1) return;
                     
                          if(event.clientX >= fieldRect.left  && event.clientX <= fieldRect.right &&
                             event.clientY >= fieldRect.top && event.clientY <= fieldRect.bottom){
             
-                                if(targetCaculator){
+                                
                                 const targetCaulatorRect = targetCaculator.getBoundingClientRect()
                                 let position = event.clientX - targetCaulatorRect.left
                                 let targetCaculatorWidthHapfPart = targetCaulatorRect.width / 2
@@ -905,31 +777,7 @@ window.CalculatorApp = function(options) {
                                             return
                                             }
                                 }                      
-                            }else{
-                                const allCaculators = Array.from(dragField.querySelectorAll(".calculator")).filter(item => item.dataset.id !== draggedCaculator.dataset.id)
-                                
-                                const lastCalculator = allCaculators[allCaculators.length - 1]
-            
-                                if(allCaculators.length == 0) return
-                                const lastCalculatorRect = lastCalculator.getBoundingClientRect()
-            
-                                if(event.clientX > lastCalculatorRect.right){
-                                    dragField.append(draggedCaculator)
-                                    return
-                                }
-            
-                                for( let i = 0; i < allCaculators.length -1; i ++){
-                                    const caculatorRect = allCaculators[i].getBoundingClientRect()
-                    
-                                    if(caculatorRect.right < event.clientX){
-                                        allCaculators[i].after(draggedCaculator)
-                                        return
-                                    } else if(event.clientX < caculatorRect.left){
-                                        dragField.prepend(draggedCaculator)
-                                    return
-                                }
-                             }
-                            }
+                            
                          }
                          dragField.querySelectorAll('.calculator').forEach((calculator) => {
                             calculator.classList.remove('drop-before', 'drop-after');
@@ -944,32 +792,20 @@ window.CalculatorApp = function(options) {
         document.addEventListener('dragend', (event) =>{
                 isDragAllowed = false
                 isDragging = false;
-                if(this.advansedDraggable.checked){
-                    event.target.closest(draggedCalculatorClass).setAttribute("draggable", isDragAllowed)
-                    currentCalculator = null
-                    dragField.querySelectorAll(draggedCalculatorClass).forEach((calculator) => {
-                        calculator.classList.remove('drag-target', 'advansed-style');
-                    });
-                    if(draggedCalculatorClass === '.calculator-control-row'){
-                        this.moveCalculator(true)
-                    }else if(draggedCalculatorClass === '.calculator'){
-                        this.moveCalculator()
-                    }
-                }
-                if(!this.advansedDraggable.checked){
-                    event.target.closest(draggedCalculatorClass).setAttribute("draggable", isDragAllowed)
+
+                    currentCalculator.setAttribute("draggable", isDragAllowed);
                     currentCalculator = null
                     dragField.querySelectorAll(draggedCalculatorClass).forEach((calculator) => {
                         calculator.classList.remove('drag-target', 'drop-before', 'drop-after', 'advansed-style');
                     });
-                    if(draggedCalculatorClass === '.calculator-control-row'){
-                        this.moveCalculator(true)
-                    }else if(draggedCalculatorClass === '.calculator'){
-                        this.moveCalculator()
-                    }
-                } 
-             
-                          
+
+                    if (draggedCalculatorClass === '.calculator-control-row') {
+                    this.moveCalculator(true);
+                } else if (draggedCalculatorClass === '.calculator') {
+                    this.moveCalculator();
+                }
+
+   
             })    
     };
         
