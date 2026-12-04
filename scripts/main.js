@@ -92,7 +92,7 @@ window.CalculatorApp = function(options) {
 
         this.saveCalculators();
     };
-
+/*
     this.moveCalculator = function(controlPanel = false) {
         // TODO: choose the arguments and update the array order.
         // Update both views and save the new order.
@@ -131,7 +131,7 @@ window.CalculatorApp = function(options) {
         
 
       
-    };
+    };*/
 
     this.updateCheckboxStyleForDrag = function(){
         if(this.advansedDraggable.checked){
@@ -304,7 +304,7 @@ window.CalculatorApp = function(options) {
 
 
         //clean button 
-        this.cards.addEventListener("click", (event) =>{
+    this.cards.addEventListener("click", (event) =>{
             if(event.target.matches(".clear-button")){
                 const currentCalculator = event.target.closest('.calculator')
                 const currentCalculatorId = currentCalculator.dataset.id
@@ -601,7 +601,6 @@ window.CalculatorApp = function(options) {
             })
         document.addEventListener('drop', (event) =>{
             //Simple mode
-           
             if(this.advansedDraggable.checked){
                 const calcId = event.dataTransfer.getData("text/plain")
     
@@ -610,7 +609,7 @@ window.CalculatorApp = function(options) {
 
 
                     if(!draggedCaculator) return;
-                    if(!targetCaculator || (draggedCaculator === targetCaculator) return;
+                    if(!targetCaculator || (draggedCaculator === targetCaculator)) return;
                    
 
                     const fieldRect = dragField.getBoundingClientRect()
@@ -630,9 +629,19 @@ window.CalculatorApp = function(options) {
                             if (draggedCaculatorNumber === -1 || targetCaculatorNumber === -1) return;
 
 
-                            if(draggedCalculatorClass === '.calculator-control-row'){
+                            const isControlRow =
+                                    draggedCalculatorClass === '.calculator-control-row' &&
+                                    event.clientY > targetCaulatorRect.top &&
+                                    event.clientY < targetCaulatorRect.bottom;
 
-                            if(event.clientY > targetCaulatorRect.top && event.clientY < targetCaulatorRect.bottom){
+                            const isCalculator =
+                                    draggedCalculatorClass === '.calculator' &&
+                                    event.clientX > targetCaulatorRect.left &&
+                                    event.clientX < targetCaulatorRect.right;
+
+
+                            if(isControlRow || isCalculator){
+
 
                                         const a = this.calculators[targetCaculatorNumber]
                            
@@ -643,21 +652,7 @@ window.CalculatorApp = function(options) {
                                     this.render()
                                     this.saveCalculators()
                                     return
-
                                     }
-                            }else if(draggedCalculatorClass === '.calculator'){
-
-                                        if(event.clientX > targetCaulatorRect.left && event.clientX < targetCaulatorRect.right){
-
-                                         const a = this.calculators[targetCaculatorNumber]
-                           
-                                        this.calculators[targetCaculatorNumber] = this.calculators[draggedCaculatorNumber]
-                                         this.calculators[draggedCaculatorNumber] = a
-                                        this.render()
-                                        this.saveCalculators()
-                                        return
-                                        }
-                             }
                             
                     }
 
@@ -788,24 +783,19 @@ window.CalculatorApp = function(options) {
                 }
                           
        
-        })
+         })
         document.addEventListener('dragend', (event) =>{
                 isDragAllowed = false
                 isDragging = false;
 
+                    if (currentCalculator) {
                     currentCalculator.setAttribute("draggable", isDragAllowed);
+                        }
                     currentCalculator = null
                     dragField.querySelectorAll(draggedCalculatorClass).forEach((calculator) => {
                         calculator.classList.remove('drag-target', 'drop-before', 'drop-after', 'advansed-style');
                     });
 
-                    if (draggedCalculatorClass === '.calculator-control-row') {
-                    this.moveCalculator(true);
-                } else if (draggedCalculatorClass === '.calculator') {
-                    this.moveCalculator();
-                }
-
-   
             })    
     };
         
