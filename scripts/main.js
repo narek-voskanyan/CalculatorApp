@@ -600,168 +600,131 @@ window.CalculatorApp = function(options) {
                targetCalculator.classList.remove('drag-target', 'drop-before', 'drop-after','advansed-style')
             })
         document.addEventListener('drop', (event) =>{
+            let isMoved = false;
             //Simple mode
             if(this.advansedDraggable.checked){
+
                 const calcId = event.dataTransfer.getData("text/plain")
-    
                 const draggedCaculator = dragField.querySelector(`[data-id="${calcId}"]`);
                 const targetCaculator = event.target.closest(draggedCalculatorClass)
-
-
-                    if(!draggedCaculator) return;
-                    if(!targetCaculator || (draggedCaculator === targetCaculator)) return;
-                   
-
-                    const fieldRect = dragField.getBoundingClientRect()
-               
+                if(!draggedCaculator) return;
+                if(!targetCaculator || (draggedCaculator === targetCaculator)) return;
+                const fieldRect = dragField.getBoundingClientRect()
+                
                     if(event.clientX >= fieldRect.left  && event.clientX <= fieldRect.right &&
                         event.clientY >= fieldRect.top && event.clientY <= fieldRect.bottom
                         ){
-                            const targetCalculatorId = targetCaculator.dataset.id
-                            const targetCaulatorRect = targetCaculator.getBoundingClientRect()
-                            const ids = Array.from(
-                                dragField.querySelectorAll(`${draggedCalculatorClass}[data-id]`),
-                                el => el.dataset.id
-                                );
-
-                            const draggedCaculatorNumber = ids.indexOf(calcId)
-                            const targetCaculatorNumber = ids.indexOf(targetCalculatorId)
-                            if (draggedCaculatorNumber === -1 || targetCaculatorNumber === -1) return;
-
-
-                            const isControlRow =
-                                    draggedCalculatorClass === '.calculator-control-row' &&
-                                    event.clientY > targetCaulatorRect.top &&
-                                    event.clientY < targetCaulatorRect.bottom;
-
-                            const isCalculator =
-                                    draggedCalculatorClass === '.calculator' &&
-                                    event.clientX > targetCaulatorRect.left &&
-                                    event.clientX < targetCaulatorRect.right;
+                        const targetCalculatorId = targetCaculator.dataset.id
+                        const targetCaulatorRect = targetCaculator.getBoundingClientRect()
+                        const ids = Array.from(
+                            dragField.querySelectorAll(`${draggedCalculatorClass}[data-id]`),
+                            el => el.dataset.id
+                            );
+                        const draggedCaculatorNumber = ids.indexOf(calcId)
+                        const targetCaculatorNumber = ids.indexOf(targetCalculatorId)
+                        if (draggedCaculatorNumber === -1 || targetCaculatorNumber === -1) return;
 
 
-                            if(isControlRow || isCalculator){
+                        const isControlRow =
+                            draggedCalculatorClass === '.calculator-control-row' &&
+                            event.clientY > targetCaulatorRect.top &&
+                            event.clientY < targetCaulatorRect.bottom;
 
+                        const isCalculator =
+                            draggedCalculatorClass === '.calculator' &&
+                            event.clientX > targetCaulatorRect.left &&
+                            event.clientX < targetCaulatorRect.right;
 
-                                        const a = this.calculators[targetCaculatorNumber]
-                           
-                                        this.calculators[targetCaculatorNumber] = this.calculators[draggedCaculatorNumber]
-                                        this.calculators[draggedCaculatorNumber] = a
-                                       
-                                    
-                                    this.render()
-                                    this.saveCalculators()
-                                    return
-                                    }
-                            
+                        if(isControlRow || isCalculator){
+                            const a = this.calculators[targetCaculatorNumber]
+                            this.calculators[targetCaculatorNumber] = this.calculators[draggedCaculatorNumber]
+                            this.calculators[draggedCaculatorNumber] = a
+                            isMoved = true;
+                                        
+        
+                        }
                     }
 
                 }
-                             
-
-                
-           
-           //Advansed mode
-                 let isMoved = false;
+                //Advansed mode
                 const calculatorControlListCheck = (!this.advansedDraggable.checked && draggedCalculatorFieldClass === '.calculator-control-list') 
                 const calculatorListCheck = (!this.advansedDraggable.checked && draggedCalculatorFieldClass === '.calculator-list')
-            if(calculatorControlListCheck || calculatorListCheck){
-                const calcId = event.dataTransfer.getData("text/plain")
-                const draggedCaculator = dragField.querySelector(`[data-id="${calcId}"]`);
-                const targetCaculator = event.target.closest(draggedCalculatorClass)
+                if(calculatorControlListCheck || calculatorListCheck){
+                    const calcId = event.dataTransfer.getData("text/plain")
+                    const draggedCaculator = dragField.querySelector(`[data-id="${calcId}"]`);
+                    const targetCaculator = event.target.closest(draggedCalculatorClass)
 
-                if(!draggedCaculator) return;
-                if(!targetCaculator || draggedCaculator === targetCaculator) return;
-                const targetCalculatorId = targetCaculator.dataset.id
-                const indexOfDraggetCaculator =   this.calculators.findIndex(item => item.id === calcId)
-                const indexOfTargetCaculator = this.calculators.findIndex(item => item.id === targetCalculatorId)
-                if (indexOfDraggetCaculator === -1 || indexOfTargetCaculator === -1) return;
-               
-                const fieldRect = dragField.getBoundingClientRect()
-        
-                if(calculatorControlListCheck){
+                    if(!draggedCaculator) return;
+                    if(!targetCaculator || draggedCaculator === targetCaculator) return;
+                    const targetCalculatorId = targetCaculator.dataset.id
+                    const indexOfDraggetCaculator =   this.calculators.findIndex(item => item.id === calcId)
+                    const indexOfTargetCaculator = this.calculators.findIndex(item => item.id === targetCalculatorId)
+                    if (indexOfDraggetCaculator === -1 || indexOfTargetCaculator === -1) return;
+                
+                    const fieldRect = dragField.getBoundingClientRect()
                     if(event.clientX >= fieldRect.left  && event.clientX <= fieldRect.right &&
-                    event.clientY >= fieldRect.top && event.clientY <= fieldRect.bottom){
-                    
+                        event.clientY >= fieldRect.top && event.clientY <= fieldRect.bottom){
+            
+                        if(calculatorControlListCheck){
                             const targetCaulatorRect = targetCaculator.getBoundingClientRect()
                             let position = event.clientY - targetCaulatorRect.top
                             let targetCaculatorWidthHapfPart = targetCaulatorRect.height / 2
 
                             if(position >= targetCaculatorWidthHapfPart){
                                 const insertIndex = indexOfDraggetCaculator < indexOfTargetCaculator
-                                                ? indexOfTargetCaculator
-                                                : indexOfTargetCaculator + 1;
-
-                                        const [item] = this.calculators.splice(indexOfDraggetCaculator, 1);
-                                        this.calculators.splice(insertIndex, 0, item);
-                                        isMoved = true;
-
-                            }else{
-                                    if(indexOfTargetCaculator> indexOfDraggetCaculator){
-                                                const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
-                                                this.calculators.splice(indexOfTargetCaculator-1, 0, item)
-                                                isMoved = true;
-
-
-                                        }else{
-                                                const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
-                                                this.calculators.splice(indexOfTargetCaculator, 0, item)
-                                                isMoved = true;
-
-
-                                            }
-                            }
-                        
-                 }
-                }else if(calculatorListCheck){
-                    if(event.clientX >= fieldRect.left  && event.clientX <= fieldRect.right &&
-                            event.clientY >= fieldRect.top && event.clientY <= fieldRect.bottom){
-            
-                                
-                                const targetCaulatorRect = targetCaculator.getBoundingClientRect()
-                                let position = event.clientX - targetCaulatorRect.left
-                                let targetCaculatorWidthHapfPart = targetCaulatorRect.width / 2
-
-                                if(position >= targetCaculatorWidthHapfPart){
-                                        const insertIndex = indexOfDraggetCaculator < indexOfTargetCaculator
                                             ? indexOfTargetCaculator
                                             : indexOfTargetCaculator + 1;
 
+                                const [item] = this.calculators.splice(indexOfDraggetCaculator, 1);
+                                this.calculators.splice(insertIndex, 0, item);
+                                isMoved = true;
+                                }else{
+                                    if(indexOfTargetCaculator> indexOfDraggetCaculator){
+                                        const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
+                                        this.calculators.splice(indexOfTargetCaculator-1, 0, item)
+                                        isMoved = true;
+                                    }else{
+                                        const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
+                                        this.calculators.splice(indexOfTargetCaculator, 0, item)
+                                        isMoved = true;
+                                        }
+                                }
+                        }else if(calculatorListCheck){
+                                const targetCaulatorRect = targetCaculator.getBoundingClientRect()
+                                let position = event.clientX - targetCaulatorRect.left
+                                let targetCaculatorWidthHapfPart = targetCaulatorRect.width / 2
+                                if(position >= targetCaculatorWidthHapfPart){
+                                    const insertIndex = indexOfDraggetCaculator < indexOfTargetCaculator
+                                        ? indexOfTargetCaculator
+                                        : indexOfTargetCaculator + 1;
                                     const [item] = this.calculators.splice(indexOfDraggetCaculator, 1);
                                     this.calculators.splice(insertIndex, 0, item);
                                     isMoved = true;
-                                  
+                                    
                                 }else{
-                                        if(indexOfTargetCaculator > indexOfDraggetCaculator){
-                                            const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
-                                            this.calculators.splice(indexOfTargetCaculator-1, 0, item)
-                                            isMoved = true;
+                                    if(indexOfTargetCaculator > indexOfDraggetCaculator){
+                                        const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
+                                        this.calculators.splice(indexOfTargetCaculator-1, 0, item)
+                                        isMoved = true;
 
-                                        }else{
-                                            const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
-                                            this.calculators.splice(indexOfTargetCaculator, 0, item)
-                                            isMoved = true;
-
-
-                                            }
-                                }                      
-                            
-                         }
-                }
-                                if(isMoved){
-                                        this.render()
-                                        this.saveCalculators()
-                                        return
-                                }
-                                       
-
-                 dragField.querySelectorAll(draggedCalculatorClass).forEach((calculator) => {
-                    calculator.classList.remove('drop-before', 'drop-after');
-                });
-                               
-                }
-
-         })
+                                    }else{
+                                        const [item]  =  this.calculators.splice(indexOfDraggetCaculator, 1)
+                                        this.calculators.splice(indexOfTargetCaculator, 0, item)
+                                        isMoved = true;
+                                        }
+                                }                          
+                        }
+                    }            
+                    dragField.querySelectorAll(draggedCalculatorClass).forEach((calculator) => {
+                        calculator.classList.remove('drop-before', 'drop-after');
+                    });                    
+            }
+            if(isMoved){
+                this.render()
+                this.saveCalculators()
+                return
+            }
+            })
         document.addEventListener('dragend', (event) =>{
                 isDragAllowed = false
                 isDragging = false;
