@@ -616,12 +616,13 @@ window.CalculatorApp = function(options) {
                         ){
                         const targetCalculatorId = targetCaculator.dataset.id
                         const targetCaulatorRect = targetCaculator.getBoundingClientRect()
-                        const ids = Array.from(
-                            dragField.querySelectorAll(`${draggedCalculatorClass}[data-id]`),
-                            el => el.dataset.id
-                            );
-                        const draggedCaculatorNumber = ids.indexOf(calcId)
-                        const targetCaculatorNumber = ids.indexOf(targetCalculatorId)
+                        const draggedCaculatorNumber = this.calculators.findIndex(
+                            item => item.id === calcId
+                        );
+
+                        const targetCaculatorNumber = this.calculators.findIndex(
+                            item => item.id === targetCalculatorId
+                        );
                         if (draggedCaculatorNumber === -1 || targetCaculatorNumber === -1) return;
 
 
