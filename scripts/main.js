@@ -1,4 +1,5 @@
 import DragAndDrop from './DragAndDrop.js';
+import MouseDragAndDrop from './MouseDragAndDrop.js';
 
 window.CalculatorApp = function(options) {
     var self = this;
@@ -769,8 +770,11 @@ window.CalculatorApp = function(options) {
         this.loadCalculators();
         this.bindEvents();
         this.render();
-        this.dragAnddrop = new DragAndDrop(document, (action) => this.handleDrop(action), () => this.advansedDraggable.checked);
-        this.dragAnddrop.init();
+       // this.dragAnddrop = new DragAndDrop(document, (action) => this.handleDrop(action), () => this.advansedDraggable.checked);
+       // this.dragAnddrop.init();
+
+        this.mouseDragAndDrop = new MouseDragAndDrop(document, (action) => this.handleDrop(action), () => this.advansedDraggable.checked);
+        this.mouseDragAndDrop.init();
       
     };
 

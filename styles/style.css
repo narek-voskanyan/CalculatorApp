@@ -230,6 +230,8 @@ label {
 .calculator-control-row.drag-target {
    transform: scale(0.98);
    transition: transform 0.35s ease;
+   outline: 2px dashed #2563eb;
+   outline-offset: -2px;
 }
 
 .drag-preview {
@@ -369,6 +371,9 @@ label {
 .control-minimize-button:hover {
    background: #f3f6fb;
    border-color: #a9b9d3;
+}
+.calculator.drag-preview {
+    position: fixed !important;
 }
 
 
