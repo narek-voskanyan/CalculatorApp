@@ -294,15 +294,15 @@ label {
 
 /* Control Panel drag-and-drop indicators */
 
-.control-item.drop-before,
-.control-item.drop-after {
+.drop-before,
+.drop-after {
    position: relative;
    outline: 2px dashed #2563eb;
    outline-offset: -2px;
 }
 
-.control-item.drop-before::before,
-.control-item.drop-after::before {
+.drop-before::before,
+.drop-after::before {
    position: absolute;
    top: -24px;
    left: 0;
@@ -317,11 +317,11 @@ label {
    z-index: 10;
 }
 
-.control-item.drop-before::before {
+.drop-before::before {
    content: "Place before";
 }
 
-.control-item.drop-after::before {
+.drop-after::before {
    content: "Place after";
 }
 
